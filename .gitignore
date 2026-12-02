@@ -1,0 +1,58 @@
+# Dependências
+node_modules/
+.npm-cache/
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.test.example
+
+# Builds
+dist/
+build/
+frontend/dist/
+backend/dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testes e cobertura
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# Banco local de desenvolvimento
+.pgdata/
+*.sqlite
+*.sqlite-journal
+*.db
+
+# Backups do banco (não versionar dados operacionais)
+backups/
+
+# Editor e sistema operacional
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ferramentas locais de validação (não versionadas)
+.tools/
+
+# Temporários
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~

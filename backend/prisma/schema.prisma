@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum MaterialType {
+  CONCRETO
+  FIBRA
+}
+
+enum MaterialCategory {
+  POSTE
+  CRUZETA
+}
+
+model User {
+  id               String   @id @default(uuid()) @db.Uuid
+  name             String   @db.VarChar(120)
+  email            String   @unique @db.VarChar(180)
+  passwordHash     String   @map("password_hash") @db.VarChar(255)
+  role             Role     @default(USER)
+  active           Boolean  @default(true)
+  canViewReports   Boolean  @default(true) @map("can_view_reports")
+  canExportReports Boolean  @default(true) @map("can_export_reports")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  counts Count[] @relation("CountCreatedBy")
+
+  @@index([active])
+  @@map("users")
+}
+
+model Region {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.VarChar(120)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  logisticCenters LogisticCenter[]
+  counts          Count[]
+
+  @@index([active])
+  @@map("regions")
+}
+
+model LogisticCenter {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(120)
+  regionId  String   @map("region_id") @db.Uuid
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  region Region  @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  cities City[]
+  counts Count[]
+
+  @@unique([regionId, name])
+  @@index([regionId, active])
+  @@map("logistic_centers")
+}
+
+model City {
+  id               String   @id @default(uuid()) @db.Uuid
+  name             String   @db.VarChar(120)
+  logisticCenterId String   @map("logistic_center_id") @db.Uuid
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  logisticCenter LogisticCenter @relation(fields: [logisticCenterId], references: [id], onDelete: Restrict)
+  counts         Count[]
+
+  @@unique([logisticCenterId, name])
+  @@index([logisticCenterId, active])
+  @@map("cities")
+}
+
+model Material {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique @db.VarChar(30)
+  description String           @db.VarChar(160)
+  type        MaterialType
+  category    MaterialCategory
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  countItems CountItem[]
+
+  @@index([type, category, active])
+  @@index([active])
+  @@map("materials")
+}
+
+model Count {
+  id                         String   @id @default(uuid()) @db.Uuid
+  clientRequestId            String   @unique @map("client_request_id") @db.Uuid
+  countDate                  DateTime @map("count_date") @db.Date
+  responsible                String   @db.VarChar(160)
+  regionId                   String   @map("region_id") @db.Uuid
+  logisticCenterId           String   @map("logistic_center_id") @db.Uuid
+  cityId                     String   @map("city_id") @db.Uuid
+  createdById                String   @map("created_by_id") @db.Uuid
+  regionNameSnapshot         String   @map("region_name_snapshot") @db.VarChar(120)
+  logisticCenterNameSnapshot String   @map("logistic_center_name_snapshot") @db.VarChar(120)
+  cityNameSnapshot           String   @map("city_name_snapshot") @db.VarChar(120)
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  region         Region         @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  logisticCenter LogisticCenter @relation(fields: [logisticCenterId], references: [id], onDelete: Restrict)
+  city           City           @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  createdBy      User           @relation("CountCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  items          CountItem[]
+
+  @@index([countDate])
+  @@index([regionId])
+  @@index([logisticCenterId])
+  @@index([cityId])
+  @@index([responsible])
+  @@index([createdAt])
+  @@index([logisticCenterId, cityId, countDate])
+  @@map("counts")
+}
+
+model CountItem {
+  id                          String           @id @default(uuid()) @db.Uuid
+  countId                     String           @map("count_id") @db.Uuid
+  materialId                  String           @map("material_id") @db.Uuid
+  materialCodeSnapshot        String           @map("material_code_snapshot") @db.VarChar(30)
+  materialDescriptionSnapshot String           @map("material_description_snapshot") @db.VarChar(160)
+  materialTypeSnapshot        MaterialType     @map("material_type_snapshot")
+  materialCategorySnapshot    MaterialCategory @map("material_category_snapshot")
+  quantity                    Int
+  createdAt                   DateTime         @default(now()) @map("created_at")
+
+  count    Count    @relation(fields: [countId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id], onDelete: Restrict)
+
+  @@unique([countId, materialId])
+  @@index([countId])
+  @@index([materialId])
+  @@map("count_items")
+}
