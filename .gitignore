@@ -2,6 +2,9 @@
 node_modules/
 .npm-cache/
 
+# Vercel CLI / metadados locais do projeto
+.vercel/
+
 # Variáveis de ambiente e credenciais
 .env
 .env.*

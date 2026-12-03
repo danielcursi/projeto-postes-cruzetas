@@ -72,7 +72,9 @@ controle-postes-cruzetas/
 │   ├── ARQUITETURA.md
 │   └── INSTALACAO.md
 ├── scripts/
+├── vercel.json             # Vercel Services: frontend + backend
 ├── .env.example
+├── .vercelignore
 ├── .gitignore
 └── package.json
 ```
@@ -150,6 +152,19 @@ O Express serve o build do frontend e a API na mesma origem, na porta definida e
 
 Em instalações de produção com `NODE_ENV=production`, use `npm ci --include=dev` para que Vite e Prisma CLI estejam disponíveis durante build e migrations.
 
+### Vercel Services
+
+O repositório inclui [`vercel.json`](vercel.json) com duas services no mesmo projeto:
+
+- `frontend` (Vite) exposta em `/` e nas rotas da SPA.
+- `backend` (Express) exposta em `/api/(.*)`.
+
+O navegador continua chamando a API por `/api`, no mesmo domínio; por isso **não há binding** entre as services. Bindings seriam necessários apenas para chamadas server-to-server.
+
+O entrypoint serverless do backend é [`backend/src/index.js`](backend/src/index.js). O servidor local continua usando `backend/src/server.js`.
+
+Consulte [docs/VERCEL.md](docs/VERCEL.md) para variáveis de ambiente, Neon pooled/direct, migrations, domínio e checklist de deploy.
+
 ## Variáveis de ambiente
 
 ### Backend (`backend/.env`)
@@ -173,7 +188,7 @@ Em instalações de produção com `NODE_ENV=production`, use `npm ci --include=
 
 | Variável | Descrição |
 |---|---|
-| `VITE_API_URL` | Vazio em desenvolvimento (proxy do Vite) e em produção servida pelo Express. Use apenas se a API estiver em outro domínio. |
+| `VITE_API_URL` | Vazio em desenvolvimento (proxy do Vite), em produção servida pelo Express e na Vercel. **Não configure na Vercel**: a SPA usa `/api` pelo rewrite do mesmo domínio. |
 
 Nunca versione arquivos `.env` nem connection strings.
 
@@ -264,6 +279,8 @@ Prefira restaurar em banco ou branch novo. Veja [scripts/README.md](scripts/READ
 - [Arquitetura, modelagem e plano](docs/ARQUITETURA.md)
 - [Instalação passo a passo](docs/INSTALACAO.md)
 - [API REST](docs/API.md)
+- [Deploy na Vercel](docs/VERCEL.md)
+- [Backup e restauração](scripts/README.md)
 
 ## Escopo e próximas evoluções
 

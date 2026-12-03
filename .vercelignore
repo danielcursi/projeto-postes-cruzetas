@@ -1,0 +1,19 @@
+# Dados locais e credenciais que nunca devem subir no deployment
+.pgdata/
+.npm-cache/
+.vercel/
+.git/
+backups/
+debug.log
+**/*.log
+node_modules/
+**/node_modules/
+frontend/dist/
+
+backend/.env
+backend/.env.test
+frontend/.env
+
+# Conteúdo auxiliar que não participa do runtime das services
+docs/
+scripts/

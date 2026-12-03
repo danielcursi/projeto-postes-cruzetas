@@ -607,6 +607,35 @@ Não use `npm run dev` em produção.
 
 Se usar Nginx, encaminhe o domínio para `http://127.0.0.1:4000` e preserve os cabeçalhos `Host`, `X-Forwarded-For` e `X-Forwarded-Proto`. O Express está configurado com `trust proxy` para funcionar atrás de um proxy confiável.
 
+### Vercel Services
+
+O projeto também inclui [`vercel.json`](../vercel.json) para deploy como **um projeto com duas services**:
+
+- `frontend` (Vite) em `/`;
+- `backend` (Express) em `/api/(.*)`.
+
+O navegador chama `/api` no mesmo domínio; não há binding entre services. O backend serverless usa [`backend/src/index.js`](../backend/src/index.js).
+
+Variáveis mínimas na Vercel:
+
+```env
+DATABASE_URL=postgresql://...pooled...neon.tech/neondb?sslmode=require
+JWT_SECRET=...
+APP_URL=https://seu-dominio.vercel.app
+FRONTEND_URL=https://seu-dominio.vercel.app
+COOKIE_SECURE=true
+APP_TIMEZONE=America/Sao_Paulo
+```
+
+Não defina `VITE_API_URL` na Vercel. Migrations e seed devem rodar com a conexão **direta** do Neon, fora do build:
+
+```bash
+npm run db:deploy
+npm run db:seed
+```
+
+Consulte o guia completo em [VERCEL.md](VERCEL.md).
+
 ## 24. Solução de problemas
 
 ### `node` ou `npm` não reconhecido
@@ -835,3 +864,6 @@ Teste o sistema e só então redirecione a aplicação para o banco restaurado. 
 - [ ] Backup configurado.
 - [ ] Repositório Git com `.env` ignorado.
 - [ ] Documentação revisada.
+- [ ] Vercel: services `frontend` e `backend` publicadas nos rewrites corretos.
+- [ ] Vercel: variáveis de ambiente e Neon configurados.
+- [ ] Vercel: `/api/health` e recarga de rotas da SPA testados.
